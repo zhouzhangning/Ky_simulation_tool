@@ -78,6 +78,12 @@
     .good { color: var(--green); }
     .warn { color: var(--yellow); }
     .bad { color: var(--red); }
+    .error {
+      color: var(--red);
+      font-weight: 700;
+      margin-top: 10px;
+      min-height: 22px;
+    }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     th, td { border-bottom: 1px solid var(--line); padding: 9px; text-align: left; vertical-align: top; }
     th { background: #eef2f6; }
@@ -155,6 +161,7 @@
 
       <button id="calcBtn">重新计算</button>
       <button id="copyBtn" class="secondary">复制结果</button>
+      <div id="errorMessage" class="error"></div>
 
       <p class="hint">说明：这是早期估算工具，不替代镜头厂商选型、畸变评估、景深验证和真实样品测试。</p>
     </section>
@@ -207,6 +214,17 @@
     const $ = (id) => document.getElementById(id);
     const num = (id) => Number($(id).value || 0);
     const fmt = (v, d = 3) => Number.isFinite(v) ? v.toFixed(d) : "-";
+    const fields = [
+      ["fovW", "视野宽度"],
+      ["fovH", "视野高度"],
+      ["wd", "工作距离"],
+      ["defect", "最小缺陷尺寸"],
+      ["targetPx", "希望缺陷至少占用像素"],
+      ["sensorW", "传感器宽度"],
+      ["sensorH", "传感器高度"],
+      ["resW", "相机水平分辨率"],
+      ["resH", "相机垂直分辨率"]
+    ];
 
     function nearestLens(f) {
       let best = commonLens[0];
@@ -227,7 +245,34 @@
       return ["bad", "不足：缺陷像素占用低于目标，建议提高分辨率、缩小视野或重新定义最小缺陷。"];
     }
 
+    function validateInputs() {
+      const invalid = [];
+      for (const [id, label] of fields) {
+        const value = num(id);
+        if (!Number.isFinite(value) || value <= 0) {
+          invalid.push(label);
+        }
+      }
+      return invalid;
+    }
+
+    function resetResults(message) {
+      $("errorMessage").textContent = message || "";
+      ["mmPerPxW", "mmPerPxH", "defectPx", "focal", "focalW", "focalH", "mag", "requiredMmPx", "decision"].forEach(id => {
+        $(id).textContent = "-";
+      });
+      $("defectPx").className = "value";
+      $("decision").className = "";
+      $("summary").value = "";
+    }
+
     function calc() {
+      const invalid = validateInputs();
+      if (invalid.length) {
+        resetResults("请输入有效正数：" + invalid.join("、"));
+        return false;
+      }
+
       const fovW = num("fovW");
       const fovH = num("fovH");
       const wd = num("wd");
@@ -251,6 +296,7 @@
       const requiredMmPx = defect / targetPx;
       const [cls, decision] = classify(defectPx, targetPx);
 
+      $("errorMessage").textContent = "";
       $("mmPerPxW").textContent = fmt(mmPerPxW, 4) + " mm/px";
       $("mmPerPxH").textContent = fmt(mmPerPxH, 4) + " mm/px";
       $("defectPx").textContent = fmt(defectPx, 1) + " px";
@@ -276,6 +322,7 @@
         "- 常见镜头初选: " + nearest + " mm 附近",
         "- 判断: " + decision
       ].join("\n");
+      return true;
     }
 
     $("sensorPreset").addEventListener("change", () => {
@@ -291,7 +338,7 @@
     document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", calc));
     $("calcBtn").addEventListener("click", calc);
     $("copyBtn").addEventListener("click", async () => {
-      calc();
+      if (!calc()) return;
       try {
         await navigator.clipboard.writeText($("summary").value);
         alert("已复制计算结果。");
