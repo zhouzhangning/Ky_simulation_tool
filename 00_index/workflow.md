@@ -2,6 +2,10 @@
 
 This toolbox is not just a launcher. Use it as a repeatable learning workflow.
 
+## Advanced Diagram Planning
+
+- `solution_diagram_generator_plan.md`: planning document for a high-end 2D/3D machine vision solution diagram generator driven by reusable solution JSON.
+
 ## Tool Roles
 
 | Tool | Role | Output |
