@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optical Mechanical Learning Toolbox</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; color: #1f2933; background: #f6f7f9; }
+    header { background: #243447; color: white; padding: 24px 32px; }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    p { line-height: 1.6; margin: 0 0 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: white; border: 1px solid #d7dce2; border-radius: 8px; padding: 18px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #e7eef7; color: #1f4e79; font-size: 12px; margin-bottom: 10px; }
+    a.button { display: inline-block; padding: 8px 12px; margin: 6px 8px 0 0; border-radius: 6px; text-decoration: none; background: #1f6feb; color: white; }
+    a.secondary { background: #52616f; }
+    table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #d7dce2; }
+    th, td { text-align: left; border-bottom: 1px solid #e4e7eb; padding: 10px; vertical-align: top; }
+    th { background: #eef2f6; }
+    code { background: #edf1f5; padding: 1px 4px; border-radius: 4px; }
+    .warn { background: #fff7ed; border: 1px solid #fed7aa; padding: 12px; border-radius: 8px; margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Optical Mechanical Learning Toolbox</h1>
+    <p>Build real practice outputs: brackets, inspection station layouts, and lighting/ray scenes.</p>
+  </header>
+  <main>
+    <div class="warn">
+      <strong>Important:</strong> this HTML page is documentation only. Browsers block launching local .bat scripts from file pages.
+      Use <code>D:\test\optical_mechanical_toolbox\start_toolbox.bat</code> to start the real launcher.
+    </div>
+
+    <div class="warn">
+      New workflow: create a practice project first, then use Ray Optics, SolveSpace, and FreeCAD inside that project folder.
+      Project generator: <code>D:\test\optical_mechanical_toolbox\create_practice_project.bat</code>
+    </div>
+
+    <div class="warn">
+      Camera/lens early sizing tool:
+      <code>D:\test\optical_mechanical_toolbox\04_FOV_Lens_Calculator\open_fov_calculator.bat</code>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <span class="tag">Camera and lens sizing</span>
+        <h2>FOV Lens Calculator</h2>
+        <p>Use it before CAD layout to estimate field of view, working distance, focal length, and pixel resolution.</p>
+        <a class="button" href="../04_FOV_Lens_Calculator/fov_lens_calculator_zh.html">Open Calculator</a>
+        <a class="secondary button" href="../04_FOV_Lens_Calculator/README.md">Notes</a>
+      </section>
+
+      <section class="card">
+        <span class="tag">Mechanical constraints</span>
+        <h2>SolveSpace</h2>
+        <p>Use it to practice camera brackets, light brackets, holes, slots, angles, and constraints.</p>
+        <a class="button" href="../01_SolveSpace/README.md">Practice Notes</a>
+      </section>
+
+      <section class="card">
+        <span class="tag">3D mechanical CAD</span>
+        <h2>FreeCAD</h2>
+        <p>Use it to model a simplified vision inspection station: conveyor, camera, lens, lighting, cover, and brackets.</p>
+        <a class="button" href="../02_FreeCAD/README.md">Practice Notes</a>
+      </section>
+
+      <section class="card">
+        <span class="tag">Geometric optics</span>
+        <h2>Ray Optics Simulation</h2>
+        <p>Use it to practice backlight, side light, low-angle light, reflection, glare, and shadow formation.</p>
+        <a class="button" href="../03_Ray_Optics_Simulation/README.md">Practice Notes</a>
+        <a class="secondary button" href="../03_Ray_Optics_Simulation/ray-optics/dist/simulator/index.html">Local Page</a>
+      </section>
+    </div>
+
+    <h2 style="margin-top:24px;">Recommended Practice Route</h2>
+    <table>
+      <tr><th>Order</th><th>Tool</th><th>Output</th><th>Value</th></tr>
+      <tr><td>1</td><td>SolveSpace</td><td>Adjustable camera bracket sketch/model</td><td>Understand holes, slots, adjustment, and constraints.</td></tr>
+      <tr><td>2</td><td>Ray Optics</td><td>Backlight, side light, and low-angle light scenes</td><td>Understand what can be made visible before discussing algorithms.</td></tr>
+      <tr><td>3</td><td>FreeCAD</td><td>Simplified inspection station 3D model</td><td>Combine mechanics, camera, lens, lighting, and conveyor layout.</td></tr>
+    </table>
+
+    <h2 style="margin-top:24px;">Main Entry</h2>
+    <p><code>D:\test\optical_mechanical_toolbox\start_toolbox.bat</code></p>
+    <p>Workflow guide: <code>D:\test\optical_mechanical_toolbox\00_index\workflow.md</code></p>
+  </main>
+</body>
+</html>

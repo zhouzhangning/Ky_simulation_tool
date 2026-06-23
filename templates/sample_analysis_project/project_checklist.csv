@@ -1,0 +1,10 @@
+stage,item,status,note
+sample,样品和缺陷已描述,Todo,
+sample,验收指标已记录,Todo,
+lighting,至少给出两种候选打光方案,Todo,
+fov,FOV和像素精度已估算,Todo,
+mechanical,相机光源位置已规划,Todo,
+mechanical,调节机构已考虑,Todo,
+test,样品测试计划已写,Todo,
+risk,技术风险已复盘,Todo,
+proposal,技术方案已生成,Todo,

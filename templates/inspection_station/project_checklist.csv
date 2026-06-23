@@ -1,0 +1,11 @@
+stage,item,status,note
+problem,material and defect defined,Todo,
+problem,acceptance target defined,Todo,
+optical,three lighting candidates considered,Todo,
+optical,Ray Optics scenes created,Todo,
+mechanical,SolveSpace camera bracket created,Todo,
+mechanical,SolveSpace light bracket created,Todo,
+system,FreeCAD station model created,Todo,
+system,detection point marked,Todo,
+review,risks written down,Todo,
+review,next iteration decided,Todo,

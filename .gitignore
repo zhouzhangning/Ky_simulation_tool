@@ -1,0 +1,27 @@
+# Generated project outputs
+projects/*
+!projects/README.md
+
+# Downloaded installers and archives
+downloads/
+**/downloads/
+*.7z
+*.zip
+*.msi
+*.exe
+!01_SolveSpace/solvespace_x64.exe
+
+# Installed third-party applications / cloned upstream projects
+02_FreeCAD/FreeCAD/
+03_Ray_Optics_Simulation/ray-optics/
+
+# JavaScript dependencies and build output, if any are created outside ignored upstream folders
+node_modules/
+dist/
+
+# Local logs and temporary files
+*.log
+*.tmp
+*.bak
+Thumbs.db
+desktop.ini

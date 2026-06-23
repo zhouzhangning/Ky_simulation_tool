@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>样品分析输入表 - {{PROJECT_NAME}}</title>
+  <style>
+    body { margin: 0; font-family: "Microsoft YaHei UI", "Segoe UI", Arial, sans-serif; background: #f5f7fa; color: #1f2933; }
+    header { background: #203040; color: white; padding: 22px 30px; }
+    main { max-width: 1180px; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 420px 1fr; gap: 16px; }
+    section { background: white; border: 1px solid #d8dee8; border-radius: 8px; padding: 16px; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    label { display: block; margin: 10px 0; font-size: 14px; }
+    input, select, textarea { width: 100%; margin-top: 5px; padding: 8px; border: 1px solid #d8dee8; border-radius: 6px; font-size: 14px; }
+    textarea { min-height: 92px; font-family: "Microsoft YaHei UI", "Segoe UI", Arial, sans-serif; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button { background: #1f6feb; color: white; border: 0; border-radius: 6px; padding: 9px 12px; margin: 8px 8px 0 0; cursor: pointer; }
+    .secondary { background: #52616f; }
+    .note { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    pre { white-space: pre-wrap; background: #111827; color: #f9fafb; border-radius: 8px; padding: 14px; min-height: 260px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>样品分析输入表</h1>
+    <p>项目：{{PROJECT_NAME}}</p>
+  </header>
+  <main>
+    <section>
+      <div class="note">填写后点击“生成建议”，复制结果到对应 Markdown 文件。这个表单不自动保存文件。</div>
+      <h2>样品与缺陷</h2>
+      <label>物料名称 <input id="material" value="塑料片"></label>
+      <label>行业/场景 <input id="industry" value="工业分选/外观检测"></label>
+      <div class="row">
+        <label>最小缺陷尺寸 mm <input id="defectSize" type="number" value="2"></label>
+        <label>产能/节拍 <input id="throughput" value="待确认"></label>
+      </div>
+      <label>表面状态
+        <select id="surface">
+          <option>哑光</option>
+          <option>反光</option>
+          <option>透明/半透明</option>
+          <option>潮湿/油污</option>
+          <option>粉尘较多</option>
+          <option>纹理复杂</option>
+        </select>
+      </label>
+      <label>缺陷类型
+        <select id="defectType">
+          <option>缺角/破损/外形</option>
+          <option>孔洞/缺件</option>
+          <option>表面划痕/凹凸</option>
+          <option>颜色差异/印刷</option>
+          <option>异物</option>
+          <option>材质差异/含水差异</option>
+          <option>高度/体积/变形</option>
+        </select>
+      </label>
+      <label>上料/输送方式
+        <select id="feeding">
+          <option>皮带单层输送</option>
+          <option>振动盘</option>
+          <option>滑槽</option>
+          <option>自由落体</option>
+          <option>人工摆放</option>
+          <option>姿态不稳定/可能堆叠</option>
+        </select>
+      </label>
+      <label>补充说明 <textarea id="notes">需要判断缺陷是否能稳定成像，并输出打光和机械建议。</textarea></label>
+
+      <button onclick="generate()">生成建议</button>
+      <button class="secondary" onclick="copyResult()">复制结果</button>
+    </section>
+
+    <section>
+      <h2>生成结果</h2>
+      <pre id="result"></pre>
+    </section>
+  </main>
+
+  <script>
+    function lightingRules(type, surface) {
+      const rows = [];
+      if (type.includes("缺角") || type.includes("孔洞") || type.includes("外形") || type.includes("缺件")) {
+        rows.push(["背光", "把轮廓、缺角、孔洞转成黑白剪影", "输送带不能遮挡光源；不适合看表面纹理"]);
+        rows.push(["环形光/条形光", "辅助定位或看边缘局部纹理", "角度不稳会产生阴影"]);
+      }
+      if (type.includes("划痕") || type.includes("凹凸")) {
+        rows.push(["低角度条形光", "放大划痕、凹凸、高低差阴影", "对物料姿态和振动敏感"]);
+        rows.push(["多方向低角度光", "减少方向性漏检", "结构更复杂，调试时间增加"]);
+      }
+      if (type.includes("颜色") || type.includes("印刷")) {
+        rows.push(["穹顶光/漫射光", "压低反光，看颜色和印刷稳定性", "可能削弱表面纹理"]);
+        rows.push(["同轴光", "适合平面反光件和印刷", "对非平面效果有限"]);
+      }
+      if (type.includes("异物")) {
+        rows.push(["漫射光+颜色相机", "先验证异物颜色/亮度差异", "异物颜色接近时风险高"]);
+        rows.push(["NIR/SWIR", "验证材质差异", "成本高，必须用样品测试"]);
+      }
+      if (type.includes("材质") || type.includes("含水")) {
+        rows.push(["NIR/SWIR", "利用材料光谱差异", "需要真实样品和波段验证"]);
+      }
+      if (type.includes("高度") || type.includes("体积")) {
+        rows.push(["3D/激光轮廓", "直接测高度、体积、变形", "系统复杂，节拍和成本要评估"]);
+      }
+      if (surface.includes("反光") || surface.includes("透明")) {
+        rows.push(["偏振/穹顶/同轴组合", "控制反光和透明造成的不稳定", "角度和样品批次影响大"]);
+      }
+      return rows.length ? rows : [["环形光", "通用定位和基础观察", "需要用样品进一步确认"]];
+    }
+
+    function generate() {
+      const material = document.getElementById("material").value;
+      const industry = document.getElementById("industry").value;
+      const defectSize = document.getElementById("defectSize").value;
+      const throughput = document.getElementById("throughput").value;
+      const surface = document.getElementById("surface").value;
+      const defectType = document.getElementById("defectType").value;
+      const feeding = document.getElementById("feeding").value;
+      const notes = document.getElementById("notes").value;
+      const rows = lightingRules(defectType, surface);
+
+      const lightingText = rows.map((r, i) =>
+        `${i + 1}. ${r[0]}\n   - 预期作用：${r[1]}\n   - 风险：${r[2]}`
+      ).join("\n");
+
+      const mechanical = [
+        "- 相机位置需要围绕检测窗口和工作距离布置。",
+        "- 光源安装必须预留高度、角度、左右位置调节。",
+        "- 如果物料姿态不稳定，机械导正优先级高于算法。",
+        "- 如果有粉尘/水/油，需要防护罩、易清洁窗口和补光稳定性设计。",
+        "- 剔除机构需要按输送速度预留检测点到剔除点距离。"
+      ].join("\n");
+
+      const risk = [
+        "- 未用真实样品验证前，不承诺最终检出率。",
+        "- 最小缺陷是否稳定可见，是第一验证项。",
+        "- 批次、颜色、湿度、姿态变化都可能影响效果。",
+        "- 若 RGB 下对比不足，需要考虑 NIR/SWIR/3D 或改变机械上料。"
+      ].join("\n");
+
+      document.getElementById("result").textContent =
+`# 样品分析建议
+
+## 样品输入
+
+- 行业/场景：${industry}
+- 物料：${material}
+- 表面状态：${surface}
+- 缺陷类型：${defectType}
+- 最小缺陷尺寸：${defectSize} mm
+- 上料/输送：${feeding}
+- 产能/节拍：${throughput}
+- 补充说明：${notes}
+
+## 推荐打光方案
+
+${lightingText}
+
+## 机械布局建议
+
+${mechanical}
+
+## 风险与验证
+
+${risk}
+
+## 下一步
+
+1. 用 FOV 计算器估算视野、工作距离、像素精度和镜头焦距。
+2. 用 Ray Optics 画光路和反光/遮挡风险。
+3. 用 SolveSpace 画相机和光源调节结构。
+4. 用 FreeCAD 做检测站布局。
+5. 用 generate_proposal.bat 生成技术方案。`;
+    }
+
+    async function copyResult() {
+      const text = document.getElementById("result").textContent;
+      if (!text.trim()) generate();
+      try {
+        await navigator.clipboard.writeText(document.getElementById("result").textContent);
+        alert("已复制。");
+      } catch {
+        alert("复制失败，请手动选中文本复制。");
+      }
+    }
+
+    generate();
+  </script>
+</body>
+</html>

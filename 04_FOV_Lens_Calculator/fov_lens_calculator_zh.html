@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FOV / 镜头 / 像素精度计算器</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --panel: #ffffff;
+      --line: #d8dee8;
+      --text: #1f2933;
+      --muted: #667085;
+      --blue: #1f6feb;
+      --green: #1f7a3f;
+      --yellow: #9a6700;
+      --red: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei UI", "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: #203040;
+      color: #fff;
+      padding: 22px 30px;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    h2 { margin: 0 0 14px; font-size: 18px; }
+    p { margin: 0 0 10px; }
+    main {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 16px;
+    }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    label {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 150px; font-family: Consolas, "Microsoft YaHei UI", monospace; }
+    .hint { color: var(--muted); font-size: 13px; margin-top: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfe;
+      min-height: 88px;
+    }
+    .metric .name { color: var(--muted); font-size: 13px; }
+    .metric .value { font-size: 22px; font-weight: 700; margin-top: 6px; }
+    .good { color: var(--green); }
+    .warn { color: var(--yellow); }
+    .bad { color: var(--red); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px; text-align: left; vertical-align: top; }
+    th { background: #eef2f6; }
+    button {
+      border: 0;
+      border-radius: 6px;
+      background: var(--blue);
+      color: white;
+      padding: 9px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+    .secondary { background: #52616f; }
+    .note {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      label { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FOV / 镜头 / 像素精度计算器</h1>
+    <p>用于视觉检测早期估算：视野、工作距离、镜头焦距、像素精度、最小缺陷像素占用。</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>输入参数</h2>
+
+      <label>视野宽度 FOV-W，mm
+        <input id="fovW" type="number" value="120" min="1" step="0.1">
+      </label>
+      <label>视野高度 FOV-H，mm
+        <input id="fovH" type="number" value="80" min="1" step="0.1">
+      </label>
+      <label>工作距离 WD，mm
+        <input id="wd" type="number" value="300" min="1" step="0.1">
+      </label>
+      <label>最小缺陷尺寸，mm
+        <input id="defect" type="number" value="2" min="0.01" step="0.01">
+      </label>
+      <label>希望缺陷至少占用像素，px
+        <input id="targetPx" type="number" value="5" min="1" step="1">
+      </label>
+
+      <label>传感器规格
+        <select id="sensorPreset">
+          <option value="6.17,4.55">1/2.3 inch approx 6.17 x 4.55 mm</option>
+          <option value="7.18,5.32">1/1.8 inch approx 7.18 x 5.32 mm</option>
+          <option value="8.80,6.60" selected>2/3 inch approx 8.80 x 6.60 mm</option>
+          <option value="12.80,9.60">1 inch approx 12.80 x 9.60 mm</option>
+          <option value="custom">自定义</option>
+        </select>
+      </label>
+      <label>传感器宽度，mm
+        <input id="sensorW" type="number" value="8.8" min="0.1" step="0.01">
+      </label>
+      <label>传感器高度，mm
+        <input id="sensorH" type="number" value="6.6" min="0.1" step="0.01">
+      </label>
+      <label>相机水平分辨率，px
+        <input id="resW" type="number" value="2448" min="1" step="1">
+      </label>
+      <label>相机垂直分辨率，px
+        <input id="resH" type="number" value="2048" min="1" step="1">
+      </label>
+
+      <button id="calcBtn">重新计算</button>
+      <button id="copyBtn" class="secondary">复制结果</button>
+
+      <p class="hint">说明：这是早期估算工具，不替代镜头厂商选型、畸变评估、景深验证和真实样品测试。</p>
+    </section>
+
+    <section>
+      <h2>计算结果</h2>
+      <div class="grid">
+        <div class="metric">
+          <div class="name">水平像素精度</div>
+          <div id="mmPerPxW" class="value">-</div>
+        </div>
+        <div class="metric">
+          <div class="name">垂直像素精度</div>
+          <div id="mmPerPxH" class="value">-</div>
+        </div>
+        <div class="metric">
+          <div class="name">最小缺陷像素占用</div>
+          <div id="defectPx" class="value">-</div>
+        </div>
+        <div class="metric">
+          <div class="name">建议镜头焦距</div>
+          <div id="focal" class="value">-</div>
+        </div>
+      </div>
+
+      <table>
+        <tr><th>项目</th><th>结果</th><th>解释</th></tr>
+        <tr><td>横向焦距估算</td><td id="focalW">-</td><td>f = 传感器宽度 x 工作距离 / 视野宽度</td></tr>
+        <tr><td>纵向焦距估算</td><td id="focalH">-</td><td>f = 传感器高度 x 工作距离 / 视野高度</td></tr>
+        <tr><td>放大倍率</td><td id="mag">-</td><td>传感器尺寸 / 实际视野</td></tr>
+        <tr><td>达到目标像素所需精度</td><td id="requiredMmPx">-</td><td>最小缺陷尺寸 / 目标像素数</td></tr>
+        <tr><td>建议判断</td><td id="decision">-</td><td>用于判断当前相机分辨率和视野是否匹配</td></tr>
+      </table>
+
+      <div class="note">
+        <strong>怎么和工具箱联动：</strong>
+        <p>1. 在这里算出 FOV、工作距离、焦距和像素精度。</p>
+        <p>2. 把结果写入项目的 <code>02_optical_plan.md</code>。</p>
+        <p>3. 用 FreeCAD 按工作距离摆放相机、镜头、光源和输送带。</p>
+        <p>4. 用 SolveSpace 设计相机高度调节槽和光源调节结构。</p>
+      </div>
+
+      <h2 style="margin-top:16px;">可复制记录</h2>
+      <textarea id="summary" readonly></textarea>
+    </section>
+  </main>
+
+  <script>
+    const commonLens = [4, 6, 8, 12, 16, 25, 35, 50, 75];
+    const $ = (id) => document.getElementById(id);
+    const num = (id) => Number($(id).value || 0);
+    const fmt = (v, d = 3) => Number.isFinite(v) ? v.toFixed(d) : "-";
+
+    function nearestLens(f) {
+      let best = commonLens[0];
+      let diff = Math.abs(f - best);
+      for (const lens of commonLens) {
+        const d = Math.abs(f - lens);
+        if (d < diff) {
+          best = lens;
+          diff = d;
+        }
+      }
+      return best;
+    }
+
+    function classify(defectPx, targetPx) {
+      if (defectPx >= targetPx * 1.5) return ["good", "较充足：缺陷像素占用明显高于目标，适合继续验证光学稳定性。"];
+      if (defectPx >= targetPx) return ["warn", "勉强可用：达到目标像素数，但建议留余量或缩小视野。"];
+      return ["bad", "不足：缺陷像素占用低于目标，建议提高分辨率、缩小视野或重新定义最小缺陷。"];
+    }
+
+    function calc() {
+      const fovW = num("fovW");
+      const fovH = num("fovH");
+      const wd = num("wd");
+      const defect = num("defect");
+      const targetPx = num("targetPx");
+      const sensorW = num("sensorW");
+      const sensorH = num("sensorH");
+      const resW = num("resW");
+      const resH = num("resH");
+
+      const mmPerPxW = fovW / resW;
+      const mmPerPxH = fovH / resH;
+      const worstMmPerPx = Math.max(mmPerPxW, mmPerPxH);
+      const defectPx = defect / worstMmPerPx;
+      const focalW = sensorW * wd / fovW;
+      const focalH = sensorH * wd / fovH;
+      const focalAvg = (focalW + focalH) / 2;
+      const nearest = nearestLens(focalAvg);
+      const magW = sensorW / fovW;
+      const magH = sensorH / fovH;
+      const requiredMmPx = defect / targetPx;
+      const [cls, decision] = classify(defectPx, targetPx);
+
+      $("mmPerPxW").textContent = fmt(mmPerPxW, 4) + " mm/px";
+      $("mmPerPxH").textContent = fmt(mmPerPxH, 4) + " mm/px";
+      $("defectPx").textContent = fmt(defectPx, 1) + " px";
+      $("defectPx").className = "value " + cls;
+      $("focal").textContent = fmt(focalAvg, 1) + " mm";
+      $("focalW").textContent = fmt(focalW, 2) + " mm";
+      $("focalH").textContent = fmt(focalH, 2) + " mm";
+      $("mag").textContent = "X方向 " + fmt(magW, 4) + "，Y方向 " + fmt(magH, 4);
+      $("requiredMmPx").textContent = fmt(requiredMmPx, 4) + " mm/px";
+      $("decision").textContent = decision + " 常见镜头可先看 " + nearest + " mm 附近。";
+      $("decision").className = cls;
+
+      $("summary").value = [
+        "FOV/镜头/像素精度估算",
+        "- 视野: " + fovW + " x " + fovH + " mm",
+        "- 工作距离: " + wd + " mm",
+        "- 传感器: " + sensorW + " x " + sensorH + " mm",
+        "- 分辨率: " + resW + " x " + resH + " px",
+        "- 水平像素精度: " + fmt(mmPerPxW, 4) + " mm/px",
+        "- 垂直像素精度: " + fmt(mmPerPxH, 4) + " mm/px",
+        "- 最小缺陷: " + defect + " mm，约占 " + fmt(defectPx, 1) + " px",
+        "- 焦距估算: 横向 " + fmt(focalW, 2) + " mm，纵向 " + fmt(focalH, 2) + " mm，平均 " + fmt(focalAvg, 2) + " mm",
+        "- 常见镜头初选: " + nearest + " mm 附近",
+        "- 判断: " + decision
+      ].join("\n");
+    }
+
+    $("sensorPreset").addEventListener("change", () => {
+      const v = $("sensorPreset").value;
+      if (v !== "custom") {
+        const [w, h] = v.split(",").map(Number);
+        $("sensorW").value = w;
+        $("sensorH").value = h;
+      }
+      calc();
+    });
+
+    document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", calc));
+    $("calcBtn").addEventListener("click", calc);
+    $("copyBtn").addEventListener("click", async () => {
+      calc();
+      try {
+        await navigator.clipboard.writeText($("summary").value);
+        alert("已复制计算结果。");
+      } catch {
+        $("summary").select();
+        document.execCommand("copy");
+        alert("已尝试复制；如果失败，请手动复制文本框内容。");
+      }
+    });
+    calc();
+  </script>
+</body>
+</html>
